@@ -1,5 +1,14 @@
 # STAR Spack Package Repository
 
+```shell
+docker build -t ghcr.io/star-bnl/star-spack:v0.4.0-rc1-root5-gcc485 --build-arg=starenv=root5 .
+docker build -t ghcr.io/star-bnl/star-spack:v0.4.0-rc1-root6-gcc485 --build-arg=starenv=root6 .
+```
+
+```
+nohup docker build -t ghcr.io/star-bnl/star-spack:v0.4.0-rc3-root5-gcc11 --progress=plain --build-arg starenv=root5 --build-arg compiler=gcc11 . &> ../star-spack-logs/v0.4.0-rc3-root5-gcc11.log &
+```
+
 ## Build caches
 
 The Dockerfile has two explicit Spack buildcache modes. In both modes,
@@ -75,3 +84,39 @@ manually when package or environment changes require a refresh. Its matrix runs
 sequentially so each entry consumes the shared mirror published by the previous
 entry, and it also updates the separate
 `buildkit-cache-<env>-<compiler>` registry caches.
+
+Quick start for STAR users:
+
+    $ source /cvmfs/star.sdcc.bnl.gov/star-spack/setup.sh
+    $ spack env list
+    ==> 4 environments
+        star-x86  star-x86-root616  star-x86_64  star-x86_64-root616
+    $ spack find
+    ==> 318 installed packages
+    -- linux-rhel7-x86 / gcc@4.8.5 ----------------------------------
+    apr@1.7.0        davix@0.7.6        ftgl@2.4.0     ...
+    ...
+
+    -- linux-rhel7-x86_64 / gcc@4.8.5 -------------------------------
+    apr@1.7.0        davix@0.7.6        g4emlow@7.3    ...
+    ...
+
+    $ spack load star-env-root6 target=x86_64
+
+Quick start for maintainers:
+
+    # A one-time setup
+    $ git clone --recurse-submodules https://github.com/star-bnl/star-spack.git
+    $ source star-spack/setup.sh
+    $ spack env create star-x86_64 star-spack/environments/star-x86_64.yaml
+    $ spack env create star-x86 star-spack/environments/star-x86.yaml
+
+    # Install packages in 64-bit environment
+    $ spack env activate star-x86_64
+    $ spack install
+    $ despacktivate
+
+    # Build 32-bit version
+    $ spack env activate star-x86
+    $ spack install
+    $ despacktivate
