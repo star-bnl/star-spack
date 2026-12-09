@@ -1,0 +1,42 @@
+name: Smoke-test ROOT6 release images
+
+on:
+  push:
+    branches: [codex/smoke-star-spack-0.4.1]
+
+permissions: {}
+
+jobs:
+  smoke:
+    name: ROOT6 CLHEP headers (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc485
+            digest: sha256:4d9d1d91f42976d37ef856b6b431593b287576b5e3e10c6913d7de1b5d28a162
+          - compiler: gcc11
+            digest: sha256:fd40dda113934e8dd2e6b40a74b38e5ee8b75fa337b585f42fb799f6326b1464
+    env:
+      IMAGE: ghcr.io/star-bnl/star-spack@${{ matrix.digest }}
+    steps:
+      - name: Check CLHEP and Geant4 header discovery
+        shell: bash
+        run: |
+          docker run --rm -i --entrypoint /bin/bash "$IMAGE" -l -s <<'SMOKE'
+          set -euo pipefail
+          module list
+          root_version=$(root-config --version)
+          printf 'ROOT version %s\n' "$root_version"
+          [[ "$root_version" == 6.24* ]]
+          g++ --version | sed -n '1p'
+          clhep_prefix=$(clhep-config --prefix | tr -d '"')
+          geant4_prefix=$(geant4-config --prefix)
+          test -r "$clhep_prefix/include/CLHEP/Vector/ThreeVector.h"
+          test -r "$geant4_prefix/include/Geant4/G4ThreeVector.hh"
+          printf '#include <G4ThreeVector.hh>\n#include <CLHEP/Random/Random.h>\n' |
+            g++ -std=c++11 -I"$geant4_prefix/include/Geant4" -x c++ -fsyntax-only -
+          echo 'ROOT6 Geant4 and CLHEP header smoke test passed'
+          SMOKE
