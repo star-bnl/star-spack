@@ -173,12 +173,9 @@ FROM scratch AS spack-buildcache
 COPY --from=spack-buildcache-export-stage /spack-buildcache-export /opt/spack-buildcache
 
 
-FROM ${baseimg_os} AS starenv-stage
+# Keep the compiler and its activation script together in the runtime image.
+FROM ${compiler}-prep-stage AS runtime-deps-stage
 
-ARG starenv
-ARG compiler
-
-RUN sed -i 's/scientificlinux.org\/linux\/scientific\//scientificlinux.org\/linux\/scientific\/obsolete\//g' /etc/yum.repos.d/*
 RUN yum update -q -y \
  && yum install -y \
     binutils gcc gcc-c++ gcc-gfortran \
@@ -188,6 +185,11 @@ RUN yum update -q -y \
     libX11-devel libXext-devel libXpm-devel libXt-devel \
     environment-modules \
  && yum clean all
+
+FROM runtime-deps-stage AS starenv-stage
+
+ARG starenv
+ARG compiler
 
 # Copy the generated activation scripts only after the `module` command is installed
 COPY --from=build-stage /cern /cern
