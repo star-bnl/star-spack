@@ -66,7 +66,16 @@ jobs:
 
       - name: Test container
         shell: bash
+        env:
+          EXPECTED_GCC_VERSION: ${{ inputs.compiler == 'gcc11' && '11' || '4.8.5' }}
         run: |
+          docker run --rm "$IMAGE_TAG" /bin/bash -ec '
+            for compiler in gcc g++ gfortran; do
+              version=$("$compiler" -dumpversion)
+              printf "%s version %s (expected %s)\n" "$compiler" "$version" "$1"
+              [[ "$version" == "$1" || "$version" == "$1".* ]]
+            done
+          ' bash "$EXPECTED_GCC_VERSION"
           docker run --rm "$IMAGE_TAG" modulecmd bash avail
           docker run --rm "$IMAGE_TAG" /bin/bash -c 'test ! -e /spack-buildcache && test ! -e /spack-buildcache-export'
 
