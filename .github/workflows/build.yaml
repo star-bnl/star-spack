@@ -77,6 +77,7 @@ jobs:
             done
           ' bash "$EXPECTED_GCC_VERSION"
           docker run --rm "$IMAGE_TAG" modulecmd bash avail
+          docker run --rm "$IMAGE_TAG" ccache --version
           docker run --rm "$IMAGE_TAG" /bin/bash -c 'test ! -e /spack-buildcache && test ! -e /spack-buildcache-export'
 
       - name: Publish container image

@@ -138,8 +138,9 @@ RUN if [[ "${optimize_runtime}" == true ]]; then \
         ' sh {} +; \
     fi
 
-# Load only the umbrella star-env module
-RUN spack -e ${starenv} module tcl loads star-env >> /etc/profile.d/z10_load_spack_env_modules.sh
+# Load the STAR environment and the ccache module installed by star-loose.
+RUN spack -e "${starenv}" module tcl loads star-env >> /etc/profile.d/z10_load_spack_env_modules.sh \
+ && spack -e star-loose module tcl loads ccache >> /etc/profile.d/z10_load_spack_env_modules.sh
 
 
 # Cache mounts are local to a BuildKit builder and cannot be pushed directly.
